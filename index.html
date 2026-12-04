@@ -14,7 +14,7 @@
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="site.css?v=20261204d">
+<link rel="stylesheet" href="site.css?v=20261204e">
 </head>
 <body>
 
@@ -94,16 +94,20 @@
   <section id="ai">
     <div class="wrap">
       <div class="ai rv">
-        <div class="orbstage" id="aiOrbStage">
-          <canvas id="aiOrb" aria-hidden="true"></canvas>
-          <span class="mood" id="aiMood"><i class="dot"></i><b>기다리는 중</b></span>
+        <div class="orbcol">
+          <div class="orbstage" id="aiOrbStage">
+            <canvas id="aiOrb" aria-hidden="true"></canvas>
+            <span class="mood" id="aiMood"><i class="dot"></i><b>기다리는 중</b></span>
+          </div>
+          <p class="lookname">오라 · <b id="lookName">유리 구슬</b><span>20가지 중 골라 바꿀 수 있어요</span></p>
+          <div class="looks" id="looks" role="radiogroup" aria-label="오라 고르기"></div>
         </div>
         <div>
           <p class="kicker">모스AI</p>
           <h2 class="title">휴대폰 안에서<br>답하는 AI</h2>
           <p class="lead" style="margin-top:18px">공지, 할 일, 결재를 말로 맡기세요. 모스AI가 필요한 걸 되물어 가며 초안을 만들고, 꾹 누르면 올라가요.</p>
           <div class="demo" id="aiDemo"></div>
-          <div class="facts"><span>📵 질문은 폰 밖으로 안 나가요</span><span>✋ 꾹 눌러야 올라가요</span><span>🏫 학교 · 회사 스페이스에서</span></div>
+          <div class="facts"><span>📵 질문은 폰 밖으로 안 나가요</span><span>✋ 꾹 눌러야 올라가요</span><span>🏫 학교 · 회사 스페이스에서</span><span>🔮 오라 20가지</span></div>
         </div>
       </div>
     </div>
@@ -232,7 +236,7 @@
   </div>
 </footer>
 
-<script src="shaders.js?v=20261204d"></script>
-<script src="site.js?v=20261204d"></script>
+<script src="shaders.js?v=20261204e"></script>
+<script src="site.js?v=20261204e"></script>
 </body>
 </html>

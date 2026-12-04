@@ -43,7 +43,7 @@
   const typeEnd = (text, at, every = 90) => at + len(text) * every;
   const HOLD = 1000, REST = 2300;
 
-  /* ── the 모스AI orb: the app's shader (its free look), one WebGL context drawing every orb on the page ─────────── */
+  /* ── the 모스AI orb: the app's shader (all 20 looks, 오라), one WebGL context drawing every orb on the page ─────── */
   const Orb = (() => {
     const G = window.MOSS_GL;
     const cv = document.createElement('canvas');
@@ -66,7 +66,7 @@
     cv.addEventListener('webglcontextrestored', () => init());
     init();
     const SPEED = { idle: .5, listening: .9, thinking: 2.6, speaking: 1.3, done: .8 };
-    const GLOW = [.75, .45, 1];
+    const LOOKS = (G && G.LOOKS) || [{ name: '유리 구슬', glow: [.75, .45, 1] }];
     const targets = new Set();
     function beat(o) {
       const S = o.S; S.peak = .55 + Math.random() * .45;
@@ -97,7 +97,8 @@
       if (cv.width < W || cv.height < H) { cv.width = Math.max(cv.width, W); cv.height = Math.max(cv.height, H); }
       const S = o.S;
       gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.uniform2f(U.uRes, W, H); gl.uniform1f(U.uT, S.t); gl.uniform1f(U.uAmp, S.amp); gl.uniform1f(U.uMode, 0); gl.uniform1f(U.uGlow, S.glow);
+      gl.uniform2f(U.uRes, W, H); gl.uniform1f(U.uT, S.t); gl.uniform1f(U.uAmp, S.amp); gl.uniform1f(U.uMode, o.look); gl.uniform1f(U.uGlow, S.glow);
+      const GLOW = (LOOKS[o.look] || LOOKS[0]).glow;
       gl.uniform1f(U.uScale, S.scale); gl.uniform3f(U.uGlowCol, GLOW[0], GLOW[1], GLOW[2]);
       gl.uniform1f(U.uThink, S.think); gl.uniform1f(U.uSpeak, S.speak); gl.uniform1f(U.uSweep, S.sweep);
       const B = [0, 1, 2].map(i => S.bursts[i] || { r: 2, a: 0 });
@@ -116,8 +117,9 @@
       });
     });
     return {
-      make(canvas, { voice = false, dprCap = 2, live } = {}) {
-        const o = { canvas, ctx: canvas.getContext('2d'), mood: 'idle', voice, dprCap,
+      looks: LOOKS,
+      make(canvas, { voice = false, dprCap = 2, live, look = 0 } = {}) {
+        const o = { canvas, ctx: canvas.getContext('2d'), mood: 'idle', voice, dprCap, look,
           S: { t: Math.random() * 9, amp: 0, glow: .3, scale: .97, speed: .5, peak: 0, nextPeak: 0, think: 0, speak: 0, sweep: 0, left: 0, bursts: [] },
           live: live || (() => true) };
         o.beat = () => beat(o);
@@ -143,9 +145,9 @@
         return { el, ev, names };
       });
       this.typed = $$('[data-type]', root).map(el => ({ el, chars: [...el.dataset.type], at: +el.dataset.typeAt, every: +el.dataset.every || 90,
-        until: el.dataset.untilType ? +el.dataset.untilType : Infinity, n: -1, field: el.closest('.field') }));
+        until: el.dataset.untilType ? +el.dataset.untilType : Infinity, n: -1, field: el.closest('.field, .c-comp, .m-bar') }));
       this.streams = $$('[data-stream]', root).map(el => ({ el, words: el.dataset.stream.split(' '), at: +el.dataset.streamAt, every: +el.dataset.every || 110, n: -1 }));
-      this.holds = $$('[data-hold]', root).map(el => ({ el, at: +el.dataset.hold, label: $('span', el).textContent, done: el.dataset.done, state: '' }));
+      this.holds = $$('[data-hold]', root).map(el => ({ el, at: +el.dataset.hold, label: $('span', el).innerHTML, done: el.dataset.done, state: '' }));
       this.orbs = $$('canvas[data-mood]', root).map(c => ({ o: orb && orb.canvas === c ? orb : Orb.make(c, { live: () => this.live() }),
         moods: c.dataset.mood.split(' ').map(x => { const [t, m] = x.split(':'); return [+t, m]; }) }));
       if (orb && !this.orbs.length) this.orbs.push({ o: orb, moods: (root.dataset.mood || '0:idle').split(' ').map(x => { const [t, m] = x.split(':'); return [+t, m]; }) });
@@ -159,7 +161,7 @@
       this.classes.forEach(c => c.names.forEach(n => c.el.classList.toggle(n.c, n.start)));
       this.typed.forEach(x => { x.n = -1; x.el.textContent = ''; });
       this.streams.forEach(x => { x.n = -1; x.el.textContent = ''; });
-      this.holds.forEach(h => { h.state = ''; h.el.classList.remove('going', 'done'); $('span', h.el).textContent = h.label; });
+      this.holds.forEach(h => { h.state = ''; h.el.classList.remove('going', 'done'); $('span', h.el).innerHTML = h.label; });
       this.seek(0);
     }
     seek(t) {
@@ -190,7 +192,8 @@
         const st = t < h.at ? '' : t < h.at + HOLD ? 'going' : 'done';
         if (st !== h.state) {
           h.el.classList.toggle('going', st === 'going'); h.el.classList.toggle('done', st === 'done');
-          $('span', h.el).textContent = st === 'done' ? h.done : h.label; h.state = st;
+          if (st === 'done') $('span', h.el).textContent = h.done; else $('span', h.el).innerHTML = h.label;
+          h.state = st;
         }
       }
       for (const q of this.orbs) {
@@ -224,11 +227,47 @@
     <div class="chead"><i class="bar" style="background:${bar}"></i><div class="w"><b>${title}</b><span>${meta}</span></div></div>`;
   const hold = (at, label, done) => `<div class="hold" data-hold="${at}" data-done="${esc(done)}"><i></i><span>${label}</span></div>`;
 
-  // 1. 대화
+  const svg = (p, sw = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const IC = {
+    cal: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    down: '<path d="m6 9 6 6 6-6"/>', up: '<path d="m6 15 6-6 6 6"/>', left: '<path d="m15 6-6 6 6 6"/>', right: '<path d="m9 6 6 6-6 6"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', pin: '<path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/>',
+    x: '<path d="M6 6l12 12M18 6 6 18"/>', doc: '<path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 7 20Z"/><path d="M14 3.5V8h4M9.5 12.5h5M9.5 16h5"/>',
+    todo: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12.3 2.4 2.4 4.6-4.9"/>', alert: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/>',
+    spark: '<path d="M12 3.5 13.6 9l5.4 1.6-5.4 1.6L12 17.7l-1.6-5.5L5 10.6 10.4 9 12 3.5Z"/>', search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>',
+    gear: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>', back: '<path d="m15 5-7 7 7 7"/>',
+  };
+  const WD = ['일', '월', '화', '수', '목', '금', '토'];
+  const wdCls = i => (i === 0 ? 'sun' : i === 6 ? 'sat' : '');
+  /** the app's month (ScheduleGlance): this month's days, the picked one black; a dot lands on it once it's saved */
+  function monthGrid(day, dotAt) {
+    const y = day.getFullYear(), m = day.getMonth(), start = new Date(y, m, 1).getDay(), n = new Date(y, m + 1, 0).getDate();
+    const cells = [];
+    for (let i = 0; i < start; i++) cells.push(`<i class="out">${new Date(y, m, i - start + 1).getDate()}</i>`);
+    for (let d = 1; d <= n; d++) {
+      const w = (start + d - 1) % 7, sel = d === day.getDate();
+      cells.push(`<i class="${[wdCls(w), sel ? 'sel' : ''].join(' ').trim()}"${sel && dotAt ? ` data-cls="${dotAt}:dot"` : ''}>${d}</i>`);
+    }
+    for (let k = 1; cells.length % 7; k++) cells.push(`<i class="out">${k}</i>`);
+    return `<div class="g-grid">${WD.map((w, i) => `<b class="${wdCls(i)}">${w}</b>`).join('')}${cells.join('')}</div>`;
+  }
+  /** a space's own head and its tab pills (SpaceRoom) */
+  const spaceTop = (name, sub, mesh) => `<div class="s-top"><span class="s-ico">${svg(IC.back)}</span><i class="mesh ${mesh}"></i>
+    <div class="w"><b>${name}</b><span>${sub}</span></div><span class="s-ico">${svg(IC.gear)}</span><span class="s-ico">${svg(IC.search)}</span></div>`;
+  const spaceTabs = (words, on) => `<div class="s-tabs">${words.map(w => `<span class="${w === on ? 'on' : ''}">${w}</span>`).join('')}</div>`;
+  /** the 모스AI bar under every space tab, and the talk that opens over it (MorseBar) */
+  const morseBar = (ph, typed, moods) => `<div class="m-bar"${typed.typing ? ` data-cls="${typed.typing[0]}:typing" data-uncls="${typed.typing[1]}:typing"` : ''}>
+    <canvas class="orbx" data-mood="${moods}"></canvas><div class="line"><span class="ph">${ph}</span>${typed.parts.map(([text, at, every, until]) =>
+      `<span data-type="${esc(text)}" data-type-at="${at}" data-every="${every}" data-until-type="${until}"></span>`).join('')}<i class="caret"></i></div></div>`;
+  const panelHead = tab => `<div class="m-head"><i class="m-dot"></i><b>모스AI · ${tab}</b><span class="m-pill">새 대화</span><span class="m-round">${svg(IC.down)}</span></div>`;
+  const botSay = (inner, at, until) => `<div class="m-say" data-at="${at}"${until ? ` data-until="${until}"` : ''}><i class="m-dot big"></i><div class="bubble">${inner}</div></div>`;
+
+  // 1. 대화 — the promise in a message, its chip under the bubble, the calendar opening in place, a hold to register
   function chatScene(head = false) {
-    const C = { dots: 300, msg: 1500, mark: 1900, chip: 2400, type: 2900 }, R = '좋아! 가자';
-    const send = typeEnd(R, C.type) + 350, cardAt = send + 600, holdAt = cardAt + 1100;
-    return { length: holdAt + HOLD + REST, html: `<div class="scene">
+    const sat = comingSaturday();
+    const T = { dots: 300, msg: 1300, chip: 2100, tap: 3300, open: 3500, pick: 5200, hold: 6300 };
+    const done = T.hold + HOLD;
+    return { length: done + 2800, html: `<div class="scene">
       ${head ? '<div class="shead"><i class="face mesh m1">민</i><div><b>민지</b><span>대화 중</span></div></div>' : ''}
       <div class="talk">
         <span class="day">어제</span>
@@ -237,105 +276,165 @@
         <span class="day">오늘</span>
         <div class="theirs"><i class="face mesh m1">민</i><div class="col"><span class="name">민지</span><div class="bubble">이번 주말에 시간 돼?</div></div></div>
         <div class="bubble mine">토요일은 괜찮아!</div>
-        <div class="theirs"><i class="face mesh m1">민</i><div class="col"><span class="name">민지</span><div class="bubble">성수에 전시 새로 생겼대 🖼️</div></div></div>
-        <div class="theirs" data-at="${C.dots}"><i class="face mesh m1">민</i><div class="col"><span class="name">민지</span>
-          <div class="bubble pop" data-at="${C.dots}" data-until="${C.msg}">${dots}</div>
-          <div class="bubble pop" data-at="${C.msg}"><span class="found" data-cls="${C.mark}:lit">토요일 2시</span>에 성수에서 볼까?</div>
-          <div class="schip pop" data-at="${C.chip}" data-until="${cardAt}">📅 일정 확인</div></div></div>
-        <div class="bubble mine pop" data-at="${send}">${R}</div>
-        ${card('var(--blue)', '민지님과 <span class="slot">성수</span> 일정', `${say(comingSaturday())} 오후 2:00`, '', cardAt)}
-          ${hold(holdAt, '꾹 눌러 캘린더에 담기', '✓ 캘린더에 담았어요')}</div>
+        <div class="theirs" data-at="${T.dots}"><i class="face mesh m1">민</i><div class="col"><span class="name">민지</span>
+          <div class="bubble pop" data-at="${T.dots}" data-until="${T.msg}">${dots}</div>
+          <div class="bubble pop" data-at="${T.msg}">토요일 2시에 성수에서 볼까?</div>
+          <div class="glance pop" data-at="${T.chip}" data-cls="${T.tap}:press ${T.open}:open" data-uncls="${T.tap + 200}:press">
+            <div class="g-chip">${svg(IC.cal)}<span>${say(sat)} 오후 2시 일정 확인</span><i class="chev">${svg(IC.down, 2.4)}</i></div>
+            <div class="g-body">
+              <div class="g-head"><b>${sat.getFullYear()}년 ${sat.getMonth() + 1}월</b><span class="g-btn">${svg(IC.left, 2.4)}</span><span class="g-btn">${svg(IC.right, 2.4)}</span></div>
+              ${monthGrid(sat, done)}
+              <p class="g-note">${say(sat)}은 일정이 없어요</p>
+              <div class="g-time">${svg(IC.clock)}<b>오후 2:00</b><span class="sp"></span><span class="g-btn">−</span><span class="g-btn">+</span><span class="g-pill">종일</span></div>
+              <div class="g-title">민지님과 <span class="slotbox"><span data-at="${T.pick}">성수</span></span> 일정</div>
+              <div class="g-chips"><span data-cls="${T.pick - 260}:press ${T.pick}:on" data-uncls="${T.pick}:press">성수</span><span>사진전</span><span>전시</span></div>
+              ${hold(T.hold, `${svg(IC.cal)}꾹 눌러서 일정 등록`, '✓ 캘린더에 등록했어요')}
+            </div>
+          </div>
+        </div></div>
       </div>
-      ${field({ ph: '메시지 입력', typed: [[R, C.type, 90, send]], typing: [[C.type, send]] })}
+      ${field({ ph: '메시지 입력' })}
     </div>` };
   }
-  // 2. 캘린더
+
+  // 2. 캘린더 — one line in the composer at the bottom, the app answering, the card opening over the list, a hold
   function calendarScene() {
-    const T = '다음 주 화요일 3시 치과';
-    const think = typeEnd(T, 300, 85) + 300, sayAt = think + 900;
-    const words = `${say(nextTuesday())} 오후 3시, '치과'로 적어 둘게요.`;
-    const cardAt = sayAt + words.split(' ').length * 110 + 300, holdAt = cardAt + 1000, saved = holdAt + HOLD;
-    const mon = nextMonday();
-    const week = Array.from({ length: 7 }, (_, i) => {
-      const d = new Date(mon); d.setDate(mon.getDate() + i); const hit = i === 1 ? ` data-cls="${saved}:hit"` : '';
-      return `<div><small>${DAYS[d.getDay()]}</small><b${hit}>${d.getDate()}</b><i${hit}></i></div>`;
-    }).join('');
-    const now = new Date();
-    return { length: holdAt + HOLD + REST, html: `<div class="scene">
-      <div class="shead big"><div><b>${now.getMonth() + 1}월</b><span>캘린더</span></div></div>
-      ${field({ ph: '일정을 적어 보세요', typed: [[T, 300, 85, Infinity]], typing: [[300, think]], send: false,
-        lead: orbCanvas(`0:idle 300:listening ${think}:thinking ${sayAt}:speaking ${cardAt}:idle ${saved}:done`) })}
-      <div class="talk">
-        <span class="muted-title">오늘 · ${say(dayAfter(0))}</span>
-        <div class="mrow"><span class="t">10:00</span><div class="w"><b>팀 회의</b><span>3층 회의실</span></div></div>
-        <div class="mrow"><span class="t">12:30</span><div class="w"><b>점심 약속</b><span>민지 · 성수</span></div></div>
-        <div class="bubble bot pop" data-at="${think}" data-until="${sayAt}">${dots}</div>
-        <div class="bubble bot pop" data-at="${sayAt}"><span data-stream="${esc(words)}" data-stream-at="${sayAt}" data-every="110"></span></div>
-        ${card('var(--orange)', '치과', `${say(nextTuesday())} 오후 3:00`, '', cardAt)}${hold(holdAt, '꾹 눌러 저장', '✓ 저장했어요')}</div>
+    const T = '다음 주 화요일 3시 치과', tue = nextTuesday(), now = new Date(), today = dayAfter(0);
+    const think = typeEnd(T, 600, 85) + 200, sayAt = think + 500, cardAt = sayAt + 1300, holdAt = cardAt + 1400, saved = holdAt + HOLD;
+    const week = (anchor, selDay, selCls) => {
+      const s = new Date(anchor); s.setDate(anchor.getDate() - anchor.getDay());
+      return `<div class="c-week">${Array.from({ length: 7 }, (_, i) => { const d = new Date(s); d.setDate(s.getDate() + i);
+        const sel = d.toDateString() === selDay.toDateString();
+        return `<div><small class="${wdCls(i)}">${WD[i]}</small><b class="${[wdCls(i), sel ? selCls : ''].join(' ').trim()}">${d.getDate()}</b><i class="${i === 2 || i === 4 ? 'dot' : ''}"></i></div>`; }).join('')}</div>`;
+    };
+    const ev = (ap, hm, bar, title, meta, extra = '') => `<div class="c-ev"${extra}><div class="t"><small>${ap}</small><b>${hm}</b></div><i class="bar" style="background:${bar}"></i>
+      <div class="w"><b>${title}</b><span>${meta}</span></div><span class="chev">${svg(IC.down, 2.2)}</span></div>`;
+    const s6 = new Date(tue); s6.setDate(tue.getDate() - tue.getDay());
+    const e6 = new Date(s6); e6.setDate(s6.getDate() + 6);
+    return { length: saved + 2700, html: `<div class="scene calscene">
+      <div class="c-top"><b>${now.getMonth() + 1}월</b><small>${now.getFullYear()}</small><span class="sp"></span><span class="g-btn">${svg(IC.left, 2.4)}</span><span class="c-pill">오늘</span><span class="g-btn">${svg(IC.right, 2.4)}</span></div>
+      <div data-at="0" data-until="${cardAt}">${week(today, today, 'today')}</div>
+      <div data-at="${cardAt}">${week(tue, tue, 'today')}</div>
+      <span class="c-month">한 달 보기 ${svg(IC.down, 2.4)}</span>
+      <div class="c-list">
+        <p class="c-day">오늘 · ${today.getMonth() + 1}월 ${today.getDate()}일 ${WD[today.getDay()]}요일</p>
+        ${ev('오후', '12:30', '#20b26b', '점심', '오후 12:30–1:30 · 대화방')}
+        ${ev('오후', '7:00', '#20b26b', '저녁 약속', '오후 7:00–9:00 · 대화방')}
+        <p class="c-day">${say(dayAfter(3))}</p>
+        ${ev('오전', '10:00', 'var(--orange)', '주간 회의', '오전 10:00–11:00 · 모스 스튜디오 · 스페이스')}
+        <p class="c-day" data-at="${saved}">${say(tue)}</p>
+        <div class="c-new" data-at="${saved}">${ev('오후', '3:00', 'var(--orange)', '치과', '오후 3:00–4:00 · 내 일정')}</div>
       </div>
-      <div class="week">${week}</div>
+      <div class="c-draft" data-at="${cardAt}" data-until="${saved}">
+        <div class="d-row"><span class="d-field"><b>치과</b></span><span class="d-x">${svg(IC.x, 2.2)}</span></div>
+        <span class="d-field muted">${svg(IC.pin)}장소나 메모 (선택)</span>
+        <div class="g-head"><b>${s6.getMonth() + 1}월 ${s6.getDate()}일 – ${e6.getDate()}일</b><span class="g-btn">${svg(IC.left, 2.4)}</span><span class="g-btn">${svg(IC.right, 2.4)}</span></div>
+        ${week(tue, tue, 'sel')}
+        <p class="g-note">${say(tue)}은 비어 있어요</p>
+        <div class="g-time">${svg(IC.clock)}<b>오후 3:00</b><span class="sp"></span><span class="g-btn">−</span><span class="g-btn">+</span><span class="g-pill">종일</span></div>
+        ${hold(holdAt, `${svg(IC.cal)}꾹 눌러서 일정 등록`, '✓ 일정을 등록했어요')}
+      </div>
+      <div class="c-say" data-at="${sayAt}" data-until="${cardAt + 900}"><i class="m-dot big"></i><div class="bubble"><b><span data-stream="${esc(`${say(tue)} 오후 3시 · '치과'로 담을게요`)}" data-stream-at="${sayAt}" data-every="140"></span></b></div></div>
+      <div class="c-ex" data-at="0" data-until="600">${svg(IC.spark)}<span>내일 저녁 7시 민수랑 강남역</span><span>내일 뭐 있어?</span></div>
+      <div class="c-comp" data-cls="600:typing" data-uncls="${think}:typing">
+        <canvas class="orbx" data-mood="0:idle 600:listening ${think}:thinking ${sayAt}:speaking ${cardAt + 600}:idle ${saved}:done"></canvas>
+        <div class="line"><span class="ph">한 줄로 적어서 추가</span><span data-type="${esc(T)}" data-type-at="600" data-every="85" data-until-type="${saved}"></span><i class="caret"></i></div>
+      </div>
     </div>` };
   }
-  // 3. 스페이스 — 모스AI에게 말해 할 일
+
+  // 3. 스페이스 — said to the 모스AI bar; the talk opens over it with a 시안 to hold
   function spaceScene() {
-    const AT = '@박', ASK = '월요일까지 발표 자료 부탁해';
-    const menu = typeEnd(AT, 400) + 100, pick = menu + 1100, askAt = pick + 375;
-    const sent = typeEnd(ASK, askAt, 75) + 350, cardAt = sent + 1200, holdAt = cardAt + 1100;
-    return { length: holdAt + HOLD + REST, html: `<div class="scene">
-      <div class="shead"><i class="mesh m2"></i><div><b>2학년 3반</b><span>스페이스 · 24명</span></div></div>
-      ${tabs(['알림장', '과제', '할 일', '시간표'], '할 일')}
-      <div class="talk">
-        <div class="mrow"><i class="face mesh m4">서</i><div class="w"><b>체육대회 반티 주문</b><span>이서윤 · 금요일까지</span></div></div>
-        <div class="mrow"><i class="face mesh m3">모</i><div class="w"><b>교실 화분 물 주기</b><span>모두 · 매주 월요일</span></div><span class="ok">끝</span></div>
-        <div class="bubble mine pop" data-at="${sent}">박도윤님 ${ASK}</div>
-        <div class="bubble bot pop" data-at="${sent}" data-until="${cardAt}">${dots}</div>
-        ${card('var(--mint)', '발표 자료 준비', `박도윤 · ${say(nextMonday())}까지`, '<span class="name">모스AI가 만든 할 일</span>', cardAt)}
-          ${hold(holdAt, '꾹 눌러 요청하기', '✓ 박도윤님에게 요청했어요')}</div>
+    const ASK = '박도윤 월요일까지 발표 자료 부탁해', mon = nextMonday();
+    const end = typeEnd(ASK, 500, 70), open = end + 300, speak = open + 900, cardAt = speak + 1500, holdAt = cardAt + 1300, done = holdAt + HOLD;
+    return { length: done + 2800, html: `<div class="scene spscene">
+      ${spaceTop('2학년 3반', '학교 · 멤버 24명', 'm2')}
+      ${spaceTabs(['홈', '알림장', '시간표', '급식', '할 일'], '할 일')}
+      <div class="s-body">
+        <div class="s-card"><div class="s-ct"><b>할 일</b><span>4개 · 끝난 것 1</span></div>
+          <div class="mrow new" data-at="${done}"><i class="face mesh m10">박</i><div class="w"><b>발표 자료 준비</b><span>박도윤 · ${say(mon)}까지</span></div><span class="ok">요청함</span></div>
+          <div class="mrow"><i class="face mesh m4">서</i><div class="w"><b>체육대회 반티 주문</b><span>이서윤 · 금요일까지</span></div></div>
+          <div class="mrow"><i class="face mesh m3">모</i><div class="w"><b>교실 화분 물 주기</b><span>모두 · 매주 월요일</span></div><span class="ok">끝</span></div>
+          <div class="mrow"><i class="face mesh m7">하</i><div class="w"><b>현장체험 동의서 걷기</b><span>한태준 · 수요일까지</span></div></div>
+        </div>
       </div>
-      <div class="menu" data-at="${menu}" data-until="${pick}">
-        <div data-cls="${pick - 450}:hl"><i class="face mesh m10">도</i>박도윤</div><div><i class="face mesh m4">서</i>박서연</div>
+      <div class="m-panel" data-at="${open}" data-until="${done + 900}">
+        ${panelHead('할 일')}
+        ${botSay(dots, open, speak)}
+        ${botSay(`<span data-stream="${esc('박도윤님에게 할 일을 요청할까요? 기한은 월요일로 넣었어요.')}" data-stream-at="${speak}" data-every="120"></span>`, speak)}
+        <div class="m-draft" data-at="${cardAt}"><div class="dh">${svg(IC.todo)}<b>할 일 요청</b><span>할 일</span></div>
+          <b class="dt">발표 자료 준비</b><p>■ 맡은 사람: 박도윤</p><p>■ 기한: ${say(mon)}까지</p><p class="mut">■ 알림: 박도윤님에게 바로 가요</p>
+          ${hold(holdAt, '꾹 눌러서 요청하기', '✓ 박도윤님에게 요청했어요')}</div>
       </div>
-      ${field({ ph: '모스AI에게 말하기', typed: [[AT, 400, 90, pick], [ASK, askAt, 75, sent]], typing: [[400, sent]],
-        chip: `<span class="tag" data-at="${pick}" data-until="${sent}">박도윤님</span>`,
-        lead: orbCanvas(`0:idle 400:listening ${sent}:thinking ${cardAt}:speaking ${holdAt + HOLD}:done`) })}
+      ${morseBar('모스AI · 할 일을 말해 보세요', { parts: [[ASK, 500, 70, done + 900]], typing: [500, end + 200] },
+        `0:idle 500:listening ${open}:thinking ${speak}:speaking ${cardAt + 400}:idle ${done}:done`)}
     </div>` };
   }
-  // 4. 결재 — 모스AI가 물어보며 기안
+
+  // 4. 결재 — "아파서 병가 쓸래": the 휴가 신청서 written, 결재자 asked, picked, held
   function approvalScene() {
-    const A1 = [5, 6].includes(dow()) ? '월요일 연차 쓸게요' : '내일 연차 쓸게요', A2 = '가족 여행이요';
-    const s1 = typeEnd(A1, 300, 85) + 300, ask = s1 + 900, t2 = ask + 900, s2 = typeEnd(A2, t2, 85) + 300, cardAt = s2 + 1100, holdAt = cardAt + 1100;
-    return { length: holdAt + HOLD + REST, html: `<div class="scene">
-      <div class="shead"><i class="mesh m7"></i><div><b>디자인팀</b><span>스페이스 · 8명</span></div></div>
-      ${tabs(['공지', '결재', '할 일', '일정'], '결재')}
-      <div class="talk">
-        <div class="mrow"><i class="face mesh m10">출</i><div class="w"><b>출장 신청 · 부산</b><span>지난주 · 김민준 팀장</span></div><span class="ok">승인</span></div>
-        <div class="bubble mine pop" data-at="${s1}">${A1}</div>
-        <div class="bubble bot pop" data-at="${s1}" data-until="${ask}">${dots}</div>
-        <div class="bubble bot pop" data-at="${ask}">사유가 뭐예요?</div>
-        <div class="bubble mine pop" data-at="${s2}">${A2}</div>
-        <div class="bubble bot pop" data-at="${s2}" data-until="${cardAt}">${dots}</div>
-        ${card('var(--violet)', '연차 신청', `${say(leaveDay())} 하루 · 사유 가족 여행 · 결재 김민준 팀장`, '', cardAt)}
-          ${hold(holdAt, '꾹 눌러 결재 올리기', '✓ 결재를 올렸어요')}</div>
+    const wk = [5, 6].includes(dow()), day = leaveDay();
+    const ASK = wk ? '월요일 아파서 병가 쓸래' : '나 내일 아파서 병가 쓸래';
+    const end = typeEnd(ASK, 500, 75), open = end + 300, speak = open + 900, cardAt = speak + 1700, pick = cardAt + 1900, holdAt = pick + 1400, done = holdAt + HOLD;
+    const ymd = `${day.getFullYear()}. ${String(day.getMonth() + 1).padStart(2, '0')}. ${String(day.getDate()).padStart(2, '0')}`;
+    return { length: done + 2800, html: `<div class="scene spscene">
+      ${spaceTop('디자인팀', '회사 · 멤버 8명', 'm7')}
+      ${spaceTabs(['홈', '결재', '근태', '이슈', '채널'], '결재')}
+      <div class="s-body">
+        <div class="s-card"><div class="s-ct"><b>결재</b><span>내 기안 2</span></div>
+          <div class="mrow new" data-at="${done}"><i class="face mesh m7">휴</i><div class="w"><b>${day.getMonth() + 1}월 ${day.getDate()}일 병가 신청</b><span>휴가 신청서 · 김민준 팀장</span></div><span class="ok wait">결재 중</span></div>
+          <div class="mrow"><i class="face mesh m10">출</i><div class="w"><b>출장 신청 · 부산</b><span>지난주 · 김민준 팀장</span></div><span class="ok">승인</span></div>
+          <div class="mrow"><i class="face mesh m5">구</i><div class="w"><b>모니터 구매 요청</b><span>지난달 · 이서윤 실장</span></div><span class="ok">승인</span></div>
+        </div>
       </div>
-      ${field({ ph: '모스AI에게 말하기', typed: [[A1, 300, 85, s1], [A2, t2, 85, s2]], typing: [[300, s1], [t2, s2]],
-        lead: orbCanvas(`0:idle 300:listening ${s1}:thinking ${ask}:speaking ${t2}:listening ${s2}:thinking ${cardAt}:speaking ${holdAt + HOLD}:done`) })}
+      <div class="m-panel" data-at="${open}" data-until="${done + 900}">
+        ${panelHead('결재')}
+        ${botSay(dots, open, speak)}
+        ${botSay(`<span data-stream="${esc('병가 신청서를 썼어요. 이대로 진행할까요? 결재자를 말해 주면 넣어 드려요.')}" data-stream-at="${speak}" data-every="110"></span>`, speak)}
+        <div class="m-draft" data-at="${cardAt}"><div class="dh">${svg(IC.doc)}<b>기안 올리기</b><span>휴가 신청서</span></div>
+          <b class="dt">${day.getMonth() + 1}월 ${day.getDate()}일 병가 신청</b><p>■ 휴가 종류: 병가</p><p>■ 기간: ${ymd} (1일)</p><p>■ 사유: 몸이 아파서</p>
+          <p><span data-at="0" data-until="${pick}" class="mut">■ 결재자: (말해 주세요)</span><span data-at="${pick}" class="hit">■ 결재자: 김민준 팀장</span></p>
+          <div data-at="${pick + 300}">${hold(holdAt, '꾹 눌러서 기안 올리기', '✓ 결재를 올렸어요')}</div>
+        </div>
+        <div class="m-ask" data-at="${cardAt + 500}" data-until="${pick + 300}"><p>결재자는 누구로 할까요?</p>
+          <div class="g-chips"><span data-cls="${pick - 260}:press" data-uncls="${pick}:press">결재자 김민준 넣어 줘</span><span>결재자 이서윤 넣어 줘</span></div></div>
+      </div>
+      ${morseBar('모스AI · 기안을 말해 보세요', { parts: [[ASK, 500, 75, done + 900]], typing: [500, end + 200] },
+        `0:idle 500:listening ${open}:thinking ${speak}:speaking ${cardAt + 500}:idle ${pick}:thinking ${pick + 300}:speaking ${holdAt}:idle ${done}:done`)}
     </div>` };
   }
-  // 5. 급식
-  const DISHES = [['🍚', '잡곡밥'], ['🍲', '된장찌개'], ['🥩', '제육볶음'], ['🥬', '시금치나물'], ['🌶️', '배추김치']];
-  const tray = (i, big, at) => `<div class="tray${big ? ' big' : ''}"><div class="pop" data-at="${at}"><em>${DISHES[i][0]}</em><small>${DISHES[i][1]}</small></div></div>`;
+
+  // 5. 급식 — the tray, my allergies checked, the dishes that carry them washed orange, a dish tapped
+  const DISHES = [['🍚', '잡곡밥'], ['🍲', '된장찌개'], ['🥩', '제육볶음'], ['🥬', '시금치나물'], ['🌶️', '배추김치']];   // the 스페이스 tile's tray
+  const ALLERGY = [['난류', '달걀'], ['우유', ''], ['메밀', ''], ['땅콩', ''], ['대두', '콩 · 두부 · 된장'], ['밀', '밀가루 · 빵']];
   function mealScene() {
-    const at = i => 500 + i * 380, all = 500 + 5 * 380 + 300;
-    return { length: all + REST + 600, html: `<div class="scene">
-      <div class="shead"><i class="mesh m5"></i><div><b>2학년 3반</b><span>한빛중학교</span></div></div>
-      ${tabs(['알림장', '급식', '시간표', '출석부'], '급식')}
-      ${card('var(--orange)', '오늘 점심', `${say(dayAfter(0))} · 한빛중학교`)}
-        <div class="trays">${[2, 3, 4].map(i => tray(i, false, at(i))).join('')}${[0, 1].map(i => tray(i, true, at(i))).join('')}</div>
-        <span class="allergy" data-at="${all}">알레르기 · 대두 · 밀 · 돼지고기</span>
-      </div>
-      <div class="mrow"><span class="t">내일</span><div class="w"><b>카레라이스 · 미역국 · 깍두기</b><span>${say(dayAfter(1))}</span></div></div>
+    const T = { press: 2100, open: 2300, c1: 3000, c2: 3500, fold: 4300, shut: 4500, tap: 5600 };
+    const well = (name, cls, hit = '') => `<div class="well ${cls}"${hit ? ` data-cls="${T.shut}:hit"` : ''}><b>${name}</b>${hit ? `<small data-at="${T.shut}">${hit}</small>` : ''}</div>`;
+    return { length: T.tap + 3000, html: `<div class="scene spscene">
+      ${spaceTop('2학년 3반', '학교 · 멤버 24명', 'm5')}
+      ${spaceTabs(['홈', '알림장', '시간표', '급식', '출석부'], '급식')}
+      <div class="s-body"><div class="scroller" data-cls="${T.open}:down" data-uncls="${T.shut}:down">
+        <div class="s-card tray-card">
+          <div class="s-ct"><div><b class="big">오늘 점심</b><span>${say(dayAfter(0))} · 412명이 먹어요</span></div><span class="kcal"><b>812</b>kcal</span></div>
+          <div class="plate">
+            <div class="row3">${well('제육볶음', '', '대두')}${well('시금치나물', '')}${well('배추김치', '')}</div>
+            <div class="row2">${well('잡곡밥', 'rice')}<div class="well soup" data-cls="${T.shut}:hit ${T.tap}:on"><b>된장찌개</b><small data-at="${T.shut}">대두</small></div></div>
+          </div>
+          <p class="lead2" data-at="0" data-until="${T.tap}">칸을 누르면 들어 있는 알레르기 재료가 보여요</p>
+          <div class="detail" data-at="${T.tap}"><b>된장찌개</b><div class="g-chips"><span class="org">대두</span><span>조개류</span><span>밀</span></div></div>
+          <div class="note" data-at="${T.shut + 200}">${svg(IC.alert)}<span>내 알레르기 · <b>대두</b> — 제육볶음, 된장찌개</span></div>
+        </div>
+        <div class="s-card">
+          <div class="s-ct"><div><b data-at="0" data-until="${T.shut}">알레르기가 있나요?</b><b data-at="${T.shut}">내 알레르기</b><span>나와 방장만 봐요</span></div>
+            <span class="btn-ink" data-cls="${T.press}:press" data-uncls="${T.press + 200}:press"><span data-at="0" data-until="${T.open}">체크하기</span><span data-at="${T.open}" data-until="${T.shut}">접기</span><span data-at="${T.shut}">고치기</span></span></div>
+          <div class="checks" data-at="${T.open}" data-until="${T.shut}">${ALLERGY.map(([n, h], i) =>
+            `<div class="ck"${i === 4 ? ` data-cls="${T.c1}:on"` : i === 1 ? ` data-cls="${T.c2}:on"` : ''}><span class="box">${svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>', 2.6)}</span><div><b>${n}</b>${h ? `<small>${h}</small>` : ''}</div></div>`).join('')}</div>
+          <div class="g-chips" data-at="${T.shut}"><span>대두</span><span>우유</span></div>
+        </div>
+      </div></div>
     </div>` };
   }
+
   // 6. 교시 알림
   function periodScene() {
     const tap = 2000, cardAt = 2400, holdAt = 3600, done = holdAt + HOLD;
@@ -367,34 +466,15 @@
       <div class="talk">${card('var(--mint)', '출석했어요 · 08:42', '선생님이 확인하면 출석부에 들어가요', '', okAt)}</div></div>
     </div>` };
   }
-  // 8. 버스 · 지하철
-  const RIDES = [
-    { chip: '2호선', color: '#00A84D', where: '강남 · 잠실 방면', when: ['2분 뒤', '7분 뒤'] },
-    { chip: '신분당', color: '#D4003B', where: '강남 · 신사 방면', when: ['4분 뒤'] },
-    { chip: '146', color: '#3D5BF5', where: '강남역 · 강남대로', when: ['3분 뒤'] },
-  ];
-  function transitScene() {
-    const tap = 900, open = 1200, tick = 4600;
-    return { length: tick + REST, html: `<div class="scene">
-      <div class="head2"><b>대화</b><span data-cls="${tap}:press" data-uncls="${tap + 260}:press">🚌🚆</span></div>
-      <div class="rides pop" data-at="${open}"><span class="name">📍 강남역 근처</span>
-        ${RIDES.map((r, i) => `<div class="ride" data-at="${open + 300 + i * 200}"><span class="ln" style="background:${r.color}">${r.chip}</span><span class="wh">${r.where}</span>${
-          i === 0 ? `<b data-at="0" data-until="${tick}">${r.when[0]}</b><b class="soon" data-at="${tick}">곧 도착</b>` : `<b>${r.when[0]}</b>`}${r.when[1] ? `<small>${r.when[1]}</small>` : ''}</div>`).join('')}
-      </div>
-      ${[['민지', '토요일 2시에 성수에서 볼까?', 'm1'], ['2학년 3반', '📢 과학 보고서 제출', 'm2'], ['디자인팀', '연차 결재 올렸어요', 'm7'], ['가족', '이번 주말에 올 거지?', 'm5']]
-        .map(([n, m, c]) => `<div class="mrow" style="background:none;padding:6px 4px"><i class="face mesh ${c}">${n[0]}</i><div class="w"><b>${n}</b><span>${m}</span></div></div>`).join('')}
-    </div>` };
-  }
 
   const SCENES = [
-    { key: 'chat', icon: '💬', label: '대화', caption: '말한 약속을 찾아 일정으로 담아요', make: () => chatScene(true), glow: 'm2' },
-    { key: 'calendar', icon: '📅', label: '캘린더', caption: '적기만 하면 날짜와 시간을 읽어요', make: calendarScene, glow: 'm5' },
-    { key: 'space', icon: '🪐', label: '스페이스', caption: '모스AI에게 말하면 할 일이 만들어져요', make: spaceScene, glow: 'm3' },
-    { key: 'approval', icon: '📝', label: '결재', caption: '모스AI가 물어보며 기안을 써요', make: approvalScene, glow: 'm7' },
-    { key: 'meal', icon: '🍱', label: '급식', caption: '오늘 급식을 식판에 담아 보여줘요', make: mealScene, glow: 'm5' },
+    { key: 'chat', icon: '💬', label: '대화', caption: '말한 약속 아래 일정 칩이 떠요 · 눌러서 꾹 등록', make: () => chatScene(true), glow: 'm2' },
+    { key: 'calendar', icon: '📅', label: '캘린더', caption: '한 줄로 적으면 날짜와 시간을 읽어요', make: calendarScene, glow: 'm5' },
+    { key: 'space', icon: '🪐', label: '스페이스', caption: '모스AI에게 말하면 할 일 요청이 만들어져요', make: spaceScene, glow: 'm3' },
+    { key: 'approval', icon: '📝', label: '결재', caption: '모스AI가 결재자를 물어보며 기안을 써요', make: approvalScene, glow: 'm7' },
+    { key: 'meal', icon: '🍱', label: '급식', caption: '내 알레르기를 체크하면 급식에서 짚어 줘요', make: mealScene, glow: 'm5' },
     { key: 'period', icon: '🔔', label: '교시 알림', caption: '수업이 시작되면 출석을 챙겨 줘요', make: periodScene, glow: 'm2' },
     { key: 'qr', icon: '📷', label: 'QR 출석', caption: '조회 때 선생님 화면의 QR을 찍어요', make: qrScene, glow: 'm8' },
-    { key: 'transit', icon: '🚇', label: '버스 · 지하철', caption: '가까운 역과 정류장, 지금 오는 차', make: transitScene, glow: 'm10' },
   ];
 
   function drawQr(canvas) {
@@ -506,6 +586,30 @@
     tl.onMood = m => { moodTag.textContent = SAY[m] || ''; };
     finish(tl);
     if (!reduced) tickers.add(dt => { if (onScreen(stage)) tl.tick(dt); });
+
+    // 오라: the 20 looks, each alive in its button; picking one turns the big orb into it. It walks through a few by itself
+    // until someone picks.
+    const strip = $('#looks'), name = $('#lookName'), bigCanvas = $('#aiOrb');
+    strip.innerHTML = Orb.looks.map((l, i) => `<button type="button" role="radio" aria-checked="${i === 0}" aria-label="${l.name}" data-i="${i}"><canvas></canvas></button>`).join('');
+    const btns = $$('button', strip);
+    btns.forEach((b, i) => Orb.make($('canvas', b), { look: i, dprCap: 2, live: () => onScreen(stage) }));
+    let auto = true, idle = 0, cur = 0;
+    const pickLook = (i, byHand) => {
+      if (byHand) auto = false;
+      cur = i; idle = 0;
+      bigCanvas.classList.toggle('swap', false); void bigCanvas.offsetWidth; bigCanvas.classList.toggle('swap', true);
+      setTimeout(() => { big.look = i; }, 160);
+      btns.forEach((b, k) => b.setAttribute('aria-checked', String(k === i)));
+      name.textContent = Orb.looks[i].name;
+      const b = btns[i]; strip.scrollTo({ left: b.offsetLeft - strip.clientWidth / 2 + b.offsetWidth / 2, behavior: reduced ? 'auto' : 'smooth' });
+    };
+    strip.addEventListener('click', e => { const b = e.target.closest('button'); if (b) pickLook(+b.dataset.i, true); });
+    const TOUR = [0, 3, 17, 4, 12, 7, 1, 19];
+    if (!reduced) tickers.add(dt => {
+      if (!auto || !onScreen(stage)) return;
+      idle += dt;
+      if (idle > 5.5) pickLook(TOUR[(TOUR.indexOf(cur) + 1) % TOUR.length] ?? 0, false);
+    });
   }
 
   /* ── 4. spaces: each tool plays a little loop while it's on screen ──────────────────────────────────────────── */
