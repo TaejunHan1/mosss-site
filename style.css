@@ -1,14 +1,7 @@
 :root {
-  --bg: #F3F5FA; --surface: #FFFFFF; --text: #0E1330; --muted: rgba(14,19,48,.6); --line: rgba(14,19,48,.1);
+  --bg: #FFFFFF; --surface: #FFFFFF; --text: #0E1330; --muted: rgba(14,19,48,.6); --line: rgba(14,19,48,.1);
   --accent: #0E1330; --onAccent: #FFFFFF; --chip: rgba(16,22,52,.05);
   --g1: rgba(79,240,160,.35); --g2: rgba(56,214,220,.3); --g3: rgba(150,100,250,.3);
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #090E20; --surface: #111733; --text: #FFFFFF; --muted: rgba(255,255,255,.68); --line: rgba(255,255,255,.12);
-    --accent: #FFFFFF; --onAccent: #121838; --chip: rgba(255,255,255,.08);
-    --g1: rgba(79,240,160,.22); --g2: rgba(56,214,220,.2); --g3: rgba(150,100,250,.22);
-  }
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -18,7 +11,8 @@ body {
   line-height: 1.65; word-break: keep-all;
 }
 a { color: inherit; }
-.aurora {
+/* white pages (2026-12-04) */
+.aurora { display: none !important;
   position: fixed; inset: 0 0 auto 0; height: 420px; pointer-events: none; z-index: 0;
   background:
     radial-gradient(60% 70% at 15% 0%, var(--g1), transparent 70%),

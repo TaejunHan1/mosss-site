@@ -3,202 +3,133 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>모스 — 나눈 말이 일정이 되는 곳</title>
-<meta name="description" content="대화 속 약속은 캘린더로, 함께 할 일은 스페이스로. 폰 안에서 돌아가는 모스AI가 옆에서 같이 정리해요.">
-<meta property="og:title" content="모스 — 나눈 말이 일정이 되는 곳">
-<meta property="og:description" content="대화 · 캘린더 · 스페이스 · 모스AI를 한 앱에서.">
+<title>모스 — 말하면, 일정이 돼요</title>
+<meta name="description" content="약속은 대화에서 찾아 캘린더에 담고, 함께 할 일은 스페이스에 모아요. 평소처럼 말하면 돼요.">
+<meta property="og:title" content="모스 — 말하면, 일정이 돼요">
+<meta property="og:description" content="대화 · 캘린더 · 스페이스를 한 앱에서.">
 <meta property="og:image" content="https://mosss.im/icon.png">
-<meta name="theme-color" content="#070B1A" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#F3F5FA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="color-scheme" content="light">
 <link rel="icon" href="favicon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="landing.css">
 </head>
 <body>
-<div class="sky" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
-
-<header class="nav" id="top">
-  <a class="brand" href="#top" aria-label="모스 처음으로"><img src="icon.png" alt="">모스</a>
+<header class="nav">
+  <a class="brand" href="#top"><img src="icon.png" alt="">모스</a>
   <nav class="links" aria-label="페이지 안 이동">
-    <a href="#story"><span data-t="기능">기능</span></a>
-    <a href="#tools"><span data-t="스페이스">스페이스</span></a>
-    <a href="#devices"><span data-t="폴드·듀오">폴드·듀오</span></a>
-    <a href="#safe"><span data-t="안전">안전</span></a>
+    <a href="#chat">기능</a><a href="#school">학교</a><a href="#devices">기기</a><a href="#safe">안심</a>
   </nav>
-  <a class="get magnetic" href="#download">앱 받기</a>
+  <a class="nav-cta press" href="#get">앱 받기</a>
 </header>
 
-<main>
-  <!-- ── 첫 화면 ───────────────────────────────────────────── -->
+<main id="top">
+  <!-- 첫 화면 -->
   <section class="hero">
-    <div class="hero-copy">
-      <div class="mark-wrap reveal">
-        <canvas id="mark" width="240" height="240" aria-label="moss"></canvas>
-        <img class="mark-still" src="mark.png" alt="">
-        <img class="mark-word" src="word.png" alt="">
-      </div>
-      <p class="eyebrow reveal">대화 · 캘린더 · 스페이스 · 모스AI</p>
-      <h1 class="reveal">나눈 말이<br><span class="grad">일정이 되는 곳</span></h1>
-      <p class="lead reveal">
-        <span class="roll" aria-live="off"><span class="roll-in">
-          <b>"토요일 2시에 볼까?"</b><b>"다음 주 화요일 치과"</b><b>"@도윤 발표 자료 부탁해"</b><b>"내일 연차 쓸게요"</b>
-        </span></span><br>
-        말하면, 모스가 일정과 할 일로 정리해요.
-      </p>
-      <div class="stores reveal" id="download">
-        <a class="store magnetic" href="#download" aria-label="Google Play에서 받기 (곧 출시)">
+    <div class="hero-text">
+      <p class="kicker up">대화와 일정을 한 앱에서</p>
+      <h1>
+        <span class="line"><span>말하면,</span></span>
+        <span class="line"><span><span class="roll" aria-label="일정이"><span class="roll-track"><b>일정이</b><b>할 일이</b><b>기안이</b><b>알림장이</b><b>일정이</b></span></span> 돼요.</span></span>
+      </h1>
+      <p class="sub up">약속은 대화에서 찾아 캘린더에 담고, 함께 할 일은 스페이스에 모아요.<br class="wide-only"> 복잡한 입력 없이, 평소처럼 말하면 돼요.</p>
+      <div class="stores up">
+        <a class="store press" href="#get" aria-label="Google Play — 곧 출시">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#34A853" d="M3.6 1.8 13.5 12l-9.9 10.2c-.4-.2-.6-.6-.6-1.1V2.9c0-.5.2-.9.6-1.1z"/><path fill="#FBBC04" d="m16.9 8.6-3.4 3.4 3.4 3.4 3.8-2.2c1.1-.6 1.1-1.8 0-2.4z"/><path fill="#4285F4" d="M3.6 22.2 13.5 12l3.4 3.4-11.6 6.7c-.6.3-1.2.3-1.7.1z"/><path fill="#EA4335" d="M3.6 1.8c.5-.2 1.1-.2 1.7.1l11.6 6.7-3.4 3.4z"/></svg>
           <span><small>곧 출시</small>Google Play</span>
         </a>
-        <a class="store magnetic" href="#download" aria-label="App Store에서 받기 (곧 출시)">
+        <a class="store press" href="#get" aria-label="App Store — 곧 출시">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.5 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4zM13.9 4.9c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>
           <span><small>곧 출시</small>App Store</span>
         </a>
       </div>
     </div>
-
-    <div class="hero-phone reveal">
-      <div class="phone tilt" data-scene-loop="chat,calendar,space,approval,ai">
-        <div class="island"></div>
-        <div class="screen"><div class="status"><b>9:41</b><span class="st-icons"></span></div><div class="stage"></div></div>
-      </div>
-      <div class="float f1">💬 약속을 찾았어요</div>
-      <div class="float f2">📅 캘린더에 담았어요</div>
-      <div class="float f3">✨ 폰 안에서 정리해요</div>
+    <div class="hero-device">
+      <figure class="phone big" id="heroPhone"><div class="island"></div><img src="media/calendar.webp" data-poster="media/calendar-poster.jpg" alt="모스 캘린더에서 '다음 주 화요일 오후 3시 치과'를 적으면 날짜와 시간을 읽어 일정 카드가 열리는 모습"></figure>
     </div>
   </section>
 
-  <!-- ── 흐르는 띠 ─────────────────────────────────────────── -->
-  <div class="marquee" aria-hidden="true"><div class="track">
-    <span>💬 대화 속 약속 찾기</span><span>📅 말로 적는 캘린더</span><span>🪐 반 · 회사 · 가게 스페이스</span><span>✨ 폰 안의 모스AI</span><span>🍱 오늘 급식</span><span>🔔 교시 알림</span><span>📷 QR 출석</span><span>📝 말로 쓰는 결재</span><span>🚇 버스 · 지하철</span><span>☀️ 날씨봇</span><span>🗳 민주주의봇</span><span>🃏 타로</span>
-  </div></div>
-
-  <!-- ── 이야기 (스크롤) ───────────────────────────────────── -->
-  <section class="story" id="story">
-    <div class="story-head reveal">
-      <p class="eyebrow">이렇게 써요</p>
-      <h2>말만 하면, 하루가 정리돼요</h2>
+  <!-- 기능: 스크롤하면 폰 화면이 바뀌어요 -->
+  <section class="tour" id="chat">
+    <div class="tour-steps">
+      <article class="step" data-shot="media/chat.webp">
+        <p class="kicker">대화</p>
+        <h2>약속은<br>대화 속에 있어요</h2>
+        <p>"오늘 저녁 같이 먹을래?"처럼 날짜와 시간이 나오면 모스가 알아보고 메시지 밑에 '일정 확인'을 띄워요. 누르면 달력이 펼쳐지고, 꾹 누르면 일정이 돼요.</p>
+        <figure class="phone inline"><div class="island"></div><img loading="lazy" src="media/chat.webp" alt="대화에서 일정 확인을 눌러 달력이 펼쳐지고 꾹 눌러 등록하는 모습"></figure>
+      </article>
+      <article class="step" data-shot="media/calendar.webp">
+        <p class="kicker">캘린더</p>
+        <h2>한 줄이면<br>일정이 돼요</h2>
+        <p>"다음 주 화요일 오후 3시 치과"라고 적으면 날짜, 시간, 제목을 알아서 나눠요. 그날 겹치는 일정이 있으면 미리 알려 줘요.</p>
+        <figure class="phone inline"><div class="island"></div><img loading="lazy" src="media/calendar.webp" alt="캘린더에 한 줄로 일정을 적는 모습"></figure>
+      </article>
+      <article class="step" data-shot="media/space.webp">
+        <p class="kicker">스페이스</p>
+        <h2>우리 반, 우리 팀의<br>공간이 따로 있어요</h2>
+        <p>알림장, 시간표, 급식, 출석부, 결재까지 스페이스 하나에 모여요. 방장이 도구를 고르고, 멤버는 필요한 것만 봐요.</p>
+        <figure class="phone inline"><div class="island"></div><img loading="lazy" src="media/space.webp" alt="스페이스에서 알림장, 시간표, 출석부로 넘겨 보는 모습"></figure>
+      </article>
     </div>
-    <div class="story-grid">
-      <ol class="steps">
-        <li class="step" data-scene="chat">
-          <span class="num">01</span><h3>대화 속 약속을 찾아요</h3>
-          <p>"토요일 2시에 성수에서 볼까?" — 대화에 시간이 나오면 모스가 표시해 두고, 꾹 누르면 캘린더에 담겨요. AI 없이 규칙으로 찾아서 빠르고 정확해요.</p>
-        </li>
-        <li class="step" data-scene="calendar">
-          <span class="num">02</span><h3>캘린더는 말로 적어요</h3>
-          <p>"다음 주 화요일 3시 치과"라고 적기만 하면 도우미가 날짜와 시간을 읽고 답해요. 헷갈리는 건 칩 하나로 골라요.</p>
-        </li>
-        <li class="step" data-scene="space">
-          <span class="num">03</span><h3>스페이스에서 같이 일해요</h3>
-          <p>반 · 회사 · 가게 · 모임마다 하나의 공간. "@도윤 발표 자료 부탁해"라고 말하면 모스AI가 할 일을 만들고, 받는 사람이 수락하면 모두의 캘린더에 들어가요.</p>
-        </li>
-        <li class="step" data-scene="approval">
-          <span class="num">04</span><h3>결재도 대화하듯이</h3>
-          <p>"내일 연차 쓸게요" 한마디면 모스AI가 사유를 묻고 기안을 써요. 확인하고 꾹 누르면 결재가 올라가요.</p>
-        </li>
-        <li class="step" data-scene="ai">
-          <span class="num">05</span><h3>모스AI는 폰 안에서 돌아가요</h3>
-          <p>비행기 모드에서도 답해요. 질문이 서버로 나가지 않아서, 우리 반 이야기도 회사 이야기도 안심하고 물어볼 수 있어요.</p>
-        </li>
-      </ol>
-      <div class="story-phone">
-        <div class="phone tilt" id="storyPhone">
-          <div class="island"></div>
-          <div class="screen"><div class="status"><b>9:41</b><span class="st-icons"></span></div><div class="stage"></div></div>
-        </div>
-        <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-      </div>
+    <div class="tour-device" aria-hidden="true">
+      <figure class="phone big" id="tourPhone"><div class="island"></div><img src="media/chat.webp" alt=""></figure>
+      <div class="tour-dots"><i class="on"></i><i></i><i></i></div>
     </div>
   </section>
 
-  <!-- ── 스페이스 도구 (벤토) ──────────────────────────────── -->
-  <section class="tools" id="tools">
-    <div class="story-head reveal">
-      <p class="eyebrow">스페이스 도구</p>
-      <h2>학교도, 회사도, 가게도<br>필요한 건 다 들어 있어요</h2>
+  <!-- 학교 -->
+  <section class="school" id="school">
+    <div class="head">
+      <p class="kicker up">학교</p>
+      <h2 class="up">교실에서 바로 쓰는 도구</h2>
+      <p class="lede up">나이스와 연결돼 시간표와 급식이 저절로 채워져요. 초등학생도 보호자 동의로 가입할 수 있어요.</p>
     </div>
-    <div class="bento">
-      <article class="card c-meal reveal">
-        <h3>🍱 오늘 급식</h3><p>나이스에서 받아 식판에 담아 보여줘요. 알레르기는 맨 아래에.</p>
-        <div class="tray"><i>🥩<b>제육볶음</b></i><i>🥬<b>시금치나물</b></i><i>🌶️<b>배추김치</b></i><i class="w">🍚<b>잡곡밥</b></i><i class="w">🍲<b>된장찌개</b></i></div>
-        <small class="allergy">알레르기 · 대두 · 밀 · 돼지고기</small>
-      </article>
-      <article class="card c-period reveal">
-        <h3>🔔 교시 알림</h3><p>수업이 시작되면 그 시간 선생님에게 출석 알림이 가요.</p>
-        <div class="push"><img src="icon.png" alt=""><div><b>교시 출석 · 2학년 3반</b><span>3교시 · 영어Ⅱ 시작해요 — 출석 체크</span></div><em>지금</em></div>
-        <div class="seats"></div>
-      </article>
-      <article class="card c-qr reveal">
-        <h3>📷 QR 출석</h3><p>조회 때 선생님 화면의 QR을 찍으면 끝. 학교 안에서만 돼요.</p>
-        <div class="qr"><div class="qr-code"></div><i class="scan"></i><b class="ok">✓</b></div>
-      </article>
-      <article class="card c-hold reveal">
-        <h3>👆 꾹 눌러 확정</h3><p>보내기 · 저장 · 삭제는 꾹 눌러야 돼요. 실수로 보내는 일이 없어요. 직접 눌러 보세요.</p>
-        <button class="hold" type="button" aria-label="꾹 눌러서 담기 — 직접 눌러 보세요"><span class="fill"></span><span class="label">꾹 눌러서 담기</span><span class="done">✓ 담았어요</span></button>
-      </article>
-      <article class="card c-transit reveal">
-        <h3>🚇 버스 · 지하철</h3><p>가까운 역과 정류장, 지금 오는 차를 한 번에.</p>
-        <ul class="rides">
-          <li><em style="background:#00A84D">2호선</em><span>강남 · 잠실 방면</span><b class="count" data-seq="3분 뒤|2분 뒤|1분 뒤|곧 도착">3분 뒤</b></li>
-          <li><em style="background:#D4003B">신분당</em><span>강남 · 신사 방면</span><b class="count" data-seq="6분 뒤|5분 뒤|4분 뒤|3분 뒤">6분 뒤</b></li>
-          <li><em style="background:#3D5BF5">146</em><span>강남역 · 강남대로</span><b class="count" data-seq="4분 뒤|3분 뒤|2분 뒤|1분 뒤">4분 뒤</b></li>
-        </ul>
-      </article>
-      <article class="card c-bots reveal">
-        <h3>🤖 대화방 친구들</h3><p>날씨를 알려 주고, 타로를 봐 주고, 투표를 열어 주는 봇들.</p>
-        <div class="fan"><i>☀️<b>날씨</b></i><i>🃏<b>타로</b></i><i>⚔️<b>검키우기</b></i><i>🗳<b>민주주의</b></i></div>
-      </article>
-      <article class="card c-more reveal">
-        <h3>그리고 더</h3>
-        <div class="chips"><span>알림장</span><span>과제</span><span>1인1역</span><span>시간표</span><span>출석부</span><span>결재</span><span>문서</span><span>표</span><span>교무실 연결</span><span>대체 수업</span><span>공지</span><span>일정 공유</span></div>
-      </article>
+    <div class="rail" id="rail">
+      <figure class="card-shot up"><div class="phone small"><div class="island"></div><img loading="lazy" src="media/notice.jpg" alt="알림장"></div><figcaption><b>알림장</b>준비물과 공지를 올리면 모두가 체크로 확인해요.</figcaption></figure>
+      <figure class="card-shot up"><div class="phone small"><div class="island"></div><img loading="lazy" src="media/timetable.jpg" alt="시간표"></div><figcaption><b>시간표</b>오늘 몇 교시인지, 다음 수업은 뭔지 한눈에.</figcaption></figure>
+      <figure class="card-shot up"><div class="phone small"><div class="island"></div><img loading="lazy" src="media/attendance.jpg" alt="출석부"></div><figcaption><b>출석부</b>QR로 출석하고, 결석 사유는 선생님이 승인해요.</figcaption></figure>
     </div>
   </section>
 
-  <!-- ── 폴드 · 듀오 · 태블릿 ─────────────────────────────── -->
+  <!-- 기기 -->
   <section class="devices" id="devices">
-    <div class="story-head reveal">
-      <p class="eyebrow">어떤 화면이든</p>
-      <h2>펼치면 두 칸으로,<br>듀오에선 두 화면으로</h2>
-      <p class="sub">갤럭시 Z 폴드 · 서피스 듀오 · 태블릿에 맞춰 화면을 새로 짰어요. 접힘선 위에는 아무것도 걸치지 않아요.</p>
+    <div class="head">
+      <p class="kicker up">기기</p>
+      <h2 class="up">펼치면 두 칸으로</h2>
+      <p class="lede up">갤럭시 Z 폴드와 태블릿에서는 목록과 내용을 나란히 보여줘요. 서피스 듀오에서는 두 화면에 나눠 담아요.</p>
     </div>
-    <div class="device-stage reveal" id="deviceStage" data-mode="phone">
-      <div class="dev">
-        <div class="pane p-left"><div class="mini-mark"></div><b>나눈 말이<br>일정이 되는 곳</b><div class="mini-lines"><i></i><i></i><i></i></div></div>
-        <div class="hinge"></div>
-        <div class="pane p-right"><div class="mini-chat"><i class="l"></i><i class="r"></i><i class="l s"></i><i class="card"></i></div></div>
-      </div>
-      <div class="dev-tabs" role="tablist" aria-label="기기 모양">
-        <button role="tab" data-mode="phone" aria-selected="true">폰</button>
-        <button role="tab" data-mode="fold" aria-selected="false">폴드</button>
-        <button role="tab" data-mode="duo" aria-selected="false">듀오</button>
-        <button role="tab" data-mode="tablet" aria-selected="false">태블릿</button>
-      </div>
+    <div class="seg up" role="tablist" aria-label="화면 고르기">
+      <span class="seg-pill"></span>
+      <button role="tab" aria-selected="true" data-k="fold-cal">폴드 · 캘린더</button>
+      <button role="tab" aria-selected="false" data-k="fold-space">폴드 · 스페이스</button>
+      <button role="tab" aria-selected="false" data-k="tab-cal">태블릿 · 캘린더</button>
+    </div>
+    <div class="slate up" id="slate" data-k="fold-cal">
+      <img src="media/fold-cal.jpg" alt="폴드에서 캘린더를 두 칸으로 보는 화면" data-k="fold-cal" class="on">
+      <img loading="lazy" src="media/fold-space.jpg" alt="폴드에서 스페이스 도구 목록과 내용을 나란히 보는 화면" data-k="fold-space">
+      <img loading="lazy" src="media/tab-cal.jpg" alt="태블릿에서 캘린더를 보는 화면" data-k="tab-cal">
     </div>
   </section>
 
-  <!-- ── 안전 ───────────────────────────────────────────────── -->
+  <!-- 안심 -->
   <section class="safe" id="safe">
-    <div class="story-head reveal">
-      <p class="eyebrow">안심하고</p>
-      <h2>내 이야기는 내 폰에</h2>
-    </div>
-    <div class="safe-grid">
-      <article class="card reveal"><div class="odo" data-to="0">0</div><h3>서버에 남는 대화</h3><p>메시지와 사진은 상대에게 전달되면 서버에서 지워지고, 기록은 각자의 폰에만 남아요.</p></article>
-      <article class="card reveal"><div class="odo" data-to="100" data-suffix="%">0</div><h3>폰 안에서 도는 모스AI</h3><p>모스AI에게 한 질문은 답을 만들려고 서버로 나가지 않아요.</p></article>
-      <article class="card reveal"><div class="odo" data-to="14" data-suffix="세">0</div><h3>미만은 보호자와 함께</h3><p>초등학생도 가입할 수 있어요. 보호자 휴대폰으로 동의를 확인하고, 광고는 보내지 않아요.</p></article>
-    </div>
+    <div class="head"><p class="kicker up">안심</p><h2 class="up">내 이야기는<br>내 폰에 남아요</h2></div>
+    <ol class="facts">
+      <li class="up"><b>01</b><h3>대화는 전달되면 지워져요</h3><p>메시지와 사진은 상대에게 닿을 때까지만 서버에 머물러요. 기록은 각자의 폰에 있어요.</p></li>
+      <li class="up"><b>02</b><h3>모스AI는 폰 안에서 답해요</h3><p>질문이 답을 만들려고 서버로 나가지 않아요. 비행기 모드에서도 돼요.</p></li>
+      <li class="up"><b>03</b><h3>꾹 눌러야 보내져요</h3><p>보내기, 저장, 삭제는 꾹 눌러야 돼요. 실수로 보내는 일이 없어요.</p></li>
+      <li class="up"><b>04</b><h3>만 14세 미만은 보호자와 함께</h3><p>보호자 휴대폰으로 동의를 확인하고, 광고성 알림은 보내지 않아요.</p></li>
+    </ol>
   </section>
 
-  <!-- ── 마무리 ─────────────────────────────────────────────── -->
-  <section class="cta reveal">
-    <img class="cta-mark" src="icon.png" alt="">
-    <h2>곧 만나요</h2>
-    <p>구글 플레이와 앱스토어에 곧 나와요.</p>
-    <div class="stores">
-      <a class="store magnetic" href="#download" aria-label="Google Play (곧 출시)"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#34A853" d="M3.6 1.8 13.5 12l-9.9 10.2c-.4-.2-.6-.6-.6-1.1V2.9c0-.5.2-.9.6-1.1z"/><path fill="#FBBC04" d="m16.9 8.6-3.4 3.4 3.4 3.4 3.8-2.2c1.1-.6 1.1-1.8 0-2.4z"/><path fill="#4285F4" d="M3.6 22.2 13.5 12l3.4 3.4-11.6 6.7c-.6.3-1.2.3-1.7.1z"/><path fill="#EA4335" d="M3.6 1.8c.5-.2 1.1-.2 1.7.1l11.6 6.7-3.4 3.4z"/></svg><span><small>곧 출시</small>Google Play</span></a>
-      <a class="store magnetic" href="#download" aria-label="App Store (곧 출시)"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.5 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4zM13.9 4.9c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg><span><small>곧 출시</small>App Store</span></a>
+  <!-- 받기 -->
+  <section class="get" id="get">
+    <img class="get-icon up" src="icon.png" alt="">
+    <h2 class="up">곧 만나요</h2>
+    <p class="up">Google Play와 App Store에 곧 나와요.</p>
+    <div class="stores up">
+      <a class="store press" href="#get" aria-label="Google Play — 곧 출시"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#34A853" d="M3.6 1.8 13.5 12l-9.9 10.2c-.4-.2-.6-.6-.6-1.1V2.9c0-.5.2-.9.6-1.1z"/><path fill="#FBBC04" d="m16.9 8.6-3.4 3.4 3.4 3.4 3.8-2.2c1.1-.6 1.1-1.8 0-2.4z"/><path fill="#4285F4" d="M3.6 22.2 13.5 12l3.4 3.4-11.6 6.7c-.6.3-1.2.3-1.7.1z"/><path fill="#EA4335" d="M3.6 1.8c.5-.2 1.1-.2 1.7.1l11.6 6.7-3.4 3.4z"/></svg><span><small>곧 출시</small>Google Play</span></a>
+      <a class="store press" href="#get" aria-label="App Store — 곧 출시"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.5 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4zM13.9 4.9c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg><span><small>곧 출시</small>App Store</span></a>
     </div>
   </section>
 </main>
@@ -209,7 +140,6 @@
   <a href="terms.html">이용약관</a>
   <a href="mailto:privacy@mosss.im">privacy@mosss.im</a>
 </footer>
-
 <script src="landing.js" defer></script>
 </body>
 </html>
